@@ -1,3 +1,5 @@
+ENLACE PARA VER LA WEB: https://keend21.github.io/Ihc/
+
 # FORJA Fitness — Web de gimnasio
 
 Web estática (HTML + CSS + JavaScript puro, sin dependencias ni servidor).
@@ -7,6 +9,7 @@ Web estática (HTML + CSS + JavaScript puro, sin dependencias ni servidor).
 2. Abre `index.html` con doble clic (Chrome, Edge, Firefox o Safari).
    - Opcional: `python -m http.server` dentro de la carpeta y entra a http://localhost:8000
    - Para publicarla: sube la carpeta tal cual a Netlify, Vercel, GitHub Pages o Firebase Hosting.
+3. abre el enlace https://keend21.github.io/Ihc/
 
 ## Flujo
 | Página | Qué hace |
