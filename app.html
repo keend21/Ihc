@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi panel — FORJA Fitness</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="app">
+
+<header class="topbar">
+  <a href="index.html" class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>FORJA</a>
+  <nav class="top-tabs">
+    <button data-tab="mapa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/></svg>Gimnasios</button>
+    <button data-tab="actividad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Actividad</button>
+    <button data-tab="perfil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</button>
+  </nav>
+  <button class="user-pill" data-tab="perfil">
+    <span class="badge" id="userLevel"></span>
+    <span class="nm" id="userName"></span>
+    <span class="avatar" id="userAvatar"></span>
+  </button>
+</header>
+
+<main>
+  <!-- =================== MAPA =================== -->
+  <section class="tab" id="tab-mapa">
+    <div class="map-layout">
+      <aside class="map-side">
+        <div class="side-pad">
+          <div style="display:flex;gap:8px">
+            <div class="search" style="flex:1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="input" id="q" placeholder="Buscar gimnasio o calle…" autocomplete="off">
+            </div>
+            <button class="btn btn-ghost" id="filterToggle" style="padding:0 14px;border-radius:12px" title="Filtros">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span id="fCount"></span>
+            </button>
+          </div>
+
+          <div class="filters" id="filters">
+            <div>
+              <div class="f-head"><b>Tipo de entrenamiento</b></div>
+              <div class="chips" id="typeChips"></div>
+            </div>
+            <div>
+              <div class="f-head"><b>Distancia máxima</b><span id="distOut"></span></div>
+              <input type="range" id="dist" min="300" max="3000" step="100" value="3000">
+            </div>
+            <div>
+              <div class="f-head"><b>Precio mensual máximo</b><span id="priceOut"></span></div>
+              <input type="range" id="price" min="60" max="300" step="10" value="300">
+            </div>
+            <div>
+              <div class="f-head"><b>Valoración mínima</b></div>
+              <div class="seg" id="rating">
+                <button data-v="0" class="active">Todas</button><button data-v="4">4.0+ ★</button><button data-v="4.5">4.5+ ★</button>
+              </div>
+            </div>
+            <div class="toggle-row"><span>Abierto ahora</span><button class="switch" id="openNow" aria-label="Abierto ahora"></button></div>
+            <div>
+              <div class="f-head"><b>Servicios</b></div>
+              <div class="amen-grid" id="amenGrid"></div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="resetF">Limpiar filtros</button>
+          </div>
+
+          <div class="results-head">
+            <b id="resCount"></b>
+            <select class="input" id="sort">
+              <option value="dist">Más cercanos</option>
+              <option value="rating">Mejor valorados</option>
+              <option value="price">Menor precio</option>
+            </select>
+          </div>
+          <div class="gym-list" id="gymList"></div>
+        </div>
+      </aside>
+
+      <div class="map-wrap" id="mapWrap">
+        <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa de gimnasios cercanos"></svg>
+        <div class="map-loc"><i></i>Tu ubicación<span class="hide-sm"> · Santiago de Surco, Lima</span></div>
+        <div class="map-ctrl">
+          <button id="zIn" title="Acercar">+</button>
+          <button id="zOut" title="Alejar">−</button>
+          <button id="locate" title="Centrar en mí"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+        </div>
+        <div class="map-scale"><span id="scaleTxt">100 m</span><i id="scaleBar" style="width:60px"></i></div>
+        <div class="map-attr">Mapa ilustrativo · datos simulados</div>
+        <div class="detail" id="detail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== ACTIVIDAD =================== -->
+  <section class="tab" id="tab-actividad">
+    <div class="page">
+      <div class="page-head">
+        <div><span class="eyebrow" id="weekLbl"></span><h1 class="display" style="margin-top:10px">Tu actividad</h1></div>
+        <a href="#registrar" class="btn btn-primary" id="goLog">+ Registrar entrenamiento</a>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="ph"><div><h3>Progreso de nivel</h3><p>XP acumulada desde tu última evaluación</p></div><span class="badge" id="lvBadge"></span></div>
+          <div id="lvProgress"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><h3>Meta semanal</h3><p>Entrenamientos de lunes a domingo</p></div></div>
+          <div id="goal"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel chart">
+          <div class="ph"><div><h3>Últimos 7 días</h3><p>Minutos entrenados por día</p></div></div>
+          <div id="chart7"></div>
+        </div>
+        <div class="panel chart">
+          <div class="ph"><div><h3>Tendencia 8 semanas</h3><p>Minutos totales por semana</p></div></div>
+          <div id="chart8"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" id="registrar">
+          <div class="ph"><div><h3>Registrar entrenamiento</h3><p>Suma XP y actualiza tu avance al instante</p></div></div>
+          <form id="logForm">
+            <div class="row">
+              <div class="field"><label>Tipo</label><select class="input" id="lType"></select></div>
+              <div class="field"><label>Fecha</label><input class="input" type="date" id="lDate"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Duración (min)</label><input class="input" type="number" id="lMin" min="5" max="300" value="45"></div>
+              <div class="field"><label>Intensidad</label>
+                <div class="seg" id="lInt"><button type="button" data-v="baja">Baja</button><button type="button" data-v="media" class="active">Media</button><button type="button" data-v="alta">Alta</button></div>
+              </div>
+            </div>
+            <div class="field"><label>Nota (opcional)</label><input class="input" id="lNote" maxlength="80" placeholder="Ej: pierna, 5×5 sentadilla"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <span class="muted" style="font-size:13px" id="lEst"></span>
+              <button class="btn btn-primary">Guardar</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="ph"><div><h3>Historial</h3><p id="histSub"></p></div></div>
+          <div class="hist" id="hist"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><div><h3>Evolución de tu examen físico</h3><p id="evoSub"></p></div><a href="examen.html?repetir=1" class="btn btn-ghost btn-sm">Re-evaluarme</a></div>
+        <div id="evo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== PERFIL =================== -->
+  <section class="tab" id="tab-perfil">
+    <div class="page">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="profile-top">
+          <span class="avatar" id="pAvatar"></span>
+          <div style="flex:1"><h2 id="pName"></h2><p class="muted" id="pEmail"></p></div>
+          <span class="badge" id="pLevel" style="font-size:14px;padding:6px 14px"></span>
+        </div>
+        <div class="info-list" id="pInfo"></div>
+        <div class="actions-row">
+          <a href="examen.html?repetir=1" class="btn btn-primary">Repetir examen físico</a>
+          <button class="btn btn-ghost" id="logout">Cerrar sesión</button>
+          <button class="btn btn-danger" id="wipe">Borrar mi actividad</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><h3>Última evaluación</h3><p class="muted" style="font-size:13px" id="pExamDate"></p><div id="pScores" style="margin-top:16px"></div></div>
+        <div class="panel"><h3>Perfil físico</h3><div id="pRadar" style="max-width:340px;margin:0 auto"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button data-tab="mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/></svg>Gimnasios</button>
+  <button data-tab="actividad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Actividad</button>
+  <button data-tab="perfil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</button>
+</nav>
+
+<script src="common.js"></script>
+<script src="gyms.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
